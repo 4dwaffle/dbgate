@@ -27,39 +27,32 @@ jobs:
         with:
           fetch-depth: 1
 
-      - _include: checkout-and-merge-pro
-
       - name: yarn install
         run: |
-          cd ../dbgate-merged
           yarn install
 
       - name: Build packer dist for cypress
         run: |
-          cd ../dbgate-merged
           yarn prepare:packer
 
       - name: yarn install cypress
         run: |
-          cd ../dbgate-merged
           cd e2e-tests
           yarn install
 
       - name: Run Cypress tests
         run: |
-          cd ../dbgate-merged
           cd e2e-tests
           yarn test:ci
 
       - name: ls -R
         run: |
-          cd ../dbgate-merged
           ls -R
 
       - name: Copy screenshots
         run: |
           mkdir screenshots
-          cp ../dbgate-merged/e2e-tests/screenshots/*.png screenshots/
+          cp e2e-tests/screenshots/*.png screenshots/
 
       - name: Upload E2E screenshots
         uses: actions/upload-artifact@v4
@@ -73,7 +66,7 @@ jobs:
           git config --global user.email "info@dbgate.info"
           git config --global user.name "GitHub Actions"
           git clone https://${{ secrets.DIFLOW_GIT_SECRET }}@github.com/dbgate/dbgate-img.git
-          cp ../dbgate-merged/e2e-tests/screenshots/*.png dbgate-img/static/img
+          cp e2e-tests/screenshots/*.png dbgate-img/static/img
           cd dbgate-img/static/img
           git add .
           git commit --amend --no-edit
@@ -85,7 +78,7 @@ jobs:
           git config --global user.email "info@dbgate.info"
           git config --global user.name "GitHub Actions"
           git clone https://${{ secrets.DIFLOW_GIT_SECRET }}@github.com/dbgate/dbgate-img.git
-          cp ../dbgate-merged/e2e-tests/screenshots/*.png dbgate-img/static/img-dev
+          cp e2e-tests/screenshots/*.png dbgate-img/static/img-dev
           cd dbgate-img/static/img-dev
           git add .
           git commit --amend --no-edit
