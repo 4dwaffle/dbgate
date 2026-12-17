@@ -1,0 +1,40 @@
+name: Fork test images
+
+on:
+  push:
+    branches:
+      - ci-images
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          fetch-depth: 1
+
+      - name: Log in to GHCR
+        uses: docker/login-action@465a07811f14bebb1938fbed4728c6a1ff8901fc
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push mysql-ssh-login
+        run: |
+          docker build -t ghcr.io/4dwaffle/mysql-ssh-login:ci e2e-tests/containers/mysql-ssh-login
+          docker push ghcr.io/4dwaffle/mysql-ssh-login:ci
+
+      - name: Build and push mysql-ssh-keyfile
+        run: |
+          docker build -t ghcr.io/4dwaffle/mysql-ssh-keyfile:ci e2e-tests/containers/mysql-ssh-keyfile
+          docker push ghcr.io/4dwaffle/mysql-ssh-keyfile:ci
+
+      - name: Build and push dex
+        run: |
+          docker build -t ghcr.io/4dwaffle/dex:ci e2e-tests/containers/dex
+          docker push ghcr.io/4dwaffle/dex:ci
